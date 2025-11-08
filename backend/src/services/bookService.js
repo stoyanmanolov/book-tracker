@@ -1,0 +1,51 @@
+const Book = require('../models/book');
+const axios = require('axios');
+
+const GOOGLE_API_URL = 'https://www.googleapis.com/books/v1/volumes';
+
+const createBook = async (userId, data) => {
+  return await Book.create({ ...data, userId });
+};
+
+const getAllBooks = async (userId) => {
+  return await Book.findAll({ where: { userId } });
+};
+
+const getBookById = async (userId, id) => {
+  const book = await Book.findOne({ where: { id, userId } });
+  if (!book) throw new Error('Book not found');
+  return book;
+};
+
+const updateBook = async (userId, id, data) => {
+  const book = await getBookById(userId, id);
+  await book.update(data);
+  return book;
+};
+
+const deleteBook = async (userId, id) => {
+  const book = await getBookById(userId, id);
+  await book.destroy();
+  return true;
+};
+
+const searchGoogleBooks = async (query) => {
+  const res = await axios.get(GOOGLE_API_URL, { params: { q: query, maxResults: 5 } });
+  return res.data.items.map((item) => ({
+    googleId: item.id,
+    title: item.volumeInfo.title,
+    authors: item.volumeInfo.authors?.join(', ') || 'Unknown',
+    publishedDate: item.volumeInfo.publishedDate || '',
+    description: item.volumeInfo.description || '',
+    thumbnail: item.volumeInfo.imageLinks?.thumbnail || '',
+  }));
+};
+
+module.exports = {
+  createBook,
+  getAllBooks,
+  getBookById,
+  updateBook,
+  deleteBook,
+  searchGoogleBooks,
+};
