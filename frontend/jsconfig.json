@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "baseUrl": "src",
+    "paths": {
+      "api/*": ["api/*"],
+      "components/*": ["components/*"],
+      "context/*": ["context/*"],
+      "pages/*": ["pages/*"]
+    }
+  },
+  "include": ["src"]
+}

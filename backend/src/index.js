@@ -3,6 +3,7 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const express = require('express');
+const cors = require("cors");
 const { connectDB, sequelize } = require('./config/db');
 const bookRoutes = require('./routes/bookRoutes');
 const authRoutes = require('./routes/authRoutes');
@@ -10,6 +11,12 @@ const authRoutes = require('./routes/authRoutes');
 // Init Express
 const app = express();
 app.use(express.json());
+app.use(
+  cors({
+    origin: process.env.FE_URL,
+    credentials: true,
+  })
+);
 
 // Routes
 app.use('/api/auth', authRoutes);
