@@ -1,5 +1,5 @@
 const Joi = require('joi');
-const { ReadingStatus } = require('../utils/constants');
+const { BookStatus } = require('../utils/constants');
 
 const createBookSchema = Joi.object({
   googleId: Joi.string(),
@@ -9,8 +9,8 @@ const createBookSchema = Joi.object({
   description: Joi.string().optional(),
   thumbnail: Joi.string().uri().optional(),
   favorite: Joi.boolean().optional(),
-  readingStatus: Joi.string()
-    .valid(...Object.values(ReadingStatus))
+  status: Joi.string()
+    .valid(...Object.values(BookStatus))
     .optional(),
 });
 

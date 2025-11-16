@@ -1,7 +1,7 @@
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../config/db');
 const User = require('./user');
-const { ReadingStatus } = require('../utils/constants');
+const { BookStatus } = require('../utils/constants');
 
 const Book = sequelize.define('Book', {
   id: {
@@ -33,9 +33,9 @@ const Book = sequelize.define('Book', {
     type: DataTypes.BOOLEAN,
     defaultValue: false,
   },
-  readingStatus: {
-    type: DataTypes.ENUM(...Object.values(ReadingStatus)),
-    defaultValue: ReadingStatus.WANT_TO_READ,
+  status: {
+    type: DataTypes.ENUM(...Object.values(BookStatus)),
+    defaultValue: BookStatus.WANT_TO_READ,
   },
 });
 

@@ -1,6 +1,6 @@
-const ReadingStatus = {
-  WANT_TO_READ: "want to read",
-  CURRENTLY_READING: "currently reading",
+const BookStatus = {
+  WANT_TO_READ: "want-to-read",
+  CURRENTLY_READING: "reading",
   READ: "read",
 };
 
@@ -9,4 +9,4 @@ const UserType = {
   INTERNAL: "internal",
 };
 
-module.exports = { ReadingStatus, UserType };
+module.exports = { BookStatus, UserType };
