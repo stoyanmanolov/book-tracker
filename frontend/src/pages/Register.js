@@ -18,7 +18,7 @@ function Register() {
 
   const handleSubmit = async (values, { setSubmitting, setErrors }) => {
     try {
-      await register(values);
+      await register({ username: values.username, password: values.password });
       alert("Registered successfully!");
       navigate("/login");
     } catch {

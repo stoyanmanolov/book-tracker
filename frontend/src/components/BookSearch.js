@@ -3,12 +3,17 @@ import { BookContext } from "context";
 import { BookCard } from "components";
 
 function BookSearch() {
-  const { searchBooks, searchResults, addBook } = useContext(BookContext);
+  const { searchBooks, addBook } = useContext(BookContext);
   const [query, setQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (query.trim()) await searchBooks(query);
+    if (query) {
+      query.trim()
+      const books = await searchBooks(query) || []
+      setSearchResults(books)
+    }
   };
 
   return (

@@ -13,7 +13,6 @@ export const BookContext = createContext();
 export const BookProvider = ({ children }) => {
   const { user } = useContext(AuthContext);
   const [books, setBooks] = useState([]);
-  const [searchResults, setSearchResults] = useState([]);
 
   const addBook = async (book) => {
     if (!user) return;
@@ -35,8 +34,7 @@ export const BookProvider = ({ children }) => {
 
   const searchBooks = async (query) => {
     if (!user) return;
-    const results = await searchGoogleBooksApi(query);
-    setSearchResults(results);
+    return await searchGoogleBooksApi(query);
   };
 
   useEffect(() => {
@@ -60,7 +58,6 @@ export const BookProvider = ({ children }) => {
         addBook,
         removeBook,
         updateBook,
-        searchResults,
         searchBooks,
       }}
     >
