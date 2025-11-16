@@ -45,6 +45,15 @@ const deleteBook = async (req, res) => {
   }
 };
 
+const rateBook = async (req, res) => {
+  try {
+    const result = await bookService.rateBook(req.user.id, req.params.id, req.body.rating);
+    res.send({ message: "Book rated successfully", rating: result });
+  } catch (err) {
+    res.status(400).send({ message: err.message });
+  }
+};
+
 const searchGoogleBooks = async (req, res) => {
   try {
     const results = await bookService.searchGoogleBooks(req.query.q);
@@ -60,5 +69,6 @@ module.exports = {
   getBookById,
   updateBook,
   deleteBook,
+  rateBook,
   searchGoogleBooks,
 };

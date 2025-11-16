@@ -8,10 +8,10 @@ const register = async (req, res) => {
   const { username, password } = req.body;
 
   try {
-    const user = await registerUser(username, password);
+    const { token } = await registerUser(username, password);
     res
       .status(201)
-      .send({ message: "User registered successfully", userId: user.id });
+      .send({ message: "User registered successfully", token });
   } catch (err) {
     res.status(400).send({ message: err.message });
   }

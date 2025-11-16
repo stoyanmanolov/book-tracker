@@ -1,19 +1,22 @@
-const Book = require('../models/book');
-const axios = require('axios');
+const Book = require("../models/book");
+const axios = require("axios");
+const Rating = require("../models/rating");
 
-const GOOGLE_API_URL = 'https://www.googleapis.com/books/v1/volumes';
+const GOOGLE_API_URL = "https://www.googleapis.com/books/v1/volumes";
 
 const createBook = async (userId, data) => {
   return await Book.create({ ...data, userId });
 };
 
 const getAllBooks = async (userId) => {
-  return await Book.findAll({ where: { userId } });
+  return await Book.findAll({
+    where: { userId },
+  });
 };
 
 const getBookById = async (userId, id) => {
   const book = await Book.findOne({ where: { id, userId } });
-  if (!book) throw new Error('Book not found');
+  if (!book) throw new Error("Book not found");
   return book;
 };
 
@@ -30,15 +33,29 @@ const deleteBook = async (userId, id) => {
 };
 
 const searchGoogleBooks = async (query) => {
-  const res = await axios.get(GOOGLE_API_URL, { params: { q: query, maxResults: 5 } });
+  const res = await axios.get(GOOGLE_API_URL, {
+    params: { q: query, maxResults: 5 },
+  });
   return res.data.items.map((item) => ({
     googleId: item.id,
     title: item.volumeInfo.title,
-    authors: item.volumeInfo.authors?.join(', ') || 'Unknown',
-    publishedDate: item.volumeInfo.publishedDate || '',
-    description: item.volumeInfo.description || '',
-    thumbnail: item.volumeInfo.imageLinks?.thumbnail || '',
+    authors: item.volumeInfo.authors?.join(", ") || "Unknown",
+    publishedDate: item.volumeInfo.publishedDate || "",
+    description: item.volumeInfo.description || "",
+    thumbnail: item.volumeInfo.imageLinks?.thumbnail || "",
   }));
+};
+
+const rateBook = async (userId, bookId, ratingValue) => {
+  const existing = await Rating.findOne({ where: { userId, bookId } });
+
+  if (existing) {
+    existing.rating = ratingValue;
+    await existing.save();
+    return existing;
+  }
+
+  return await Rating.create({ userId, bookId, rating: ratingValue });
 };
 
 module.exports = {
@@ -48,4 +65,5 @@ module.exports = {
   updateBook,
   deleteBook,
   searchGoogleBooks,
+  rateBook,
 };

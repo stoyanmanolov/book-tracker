@@ -17,7 +17,10 @@ const registerUser = async (username, password) => {
   const hashedPassword = await bcrypt.hash(password, 10);
 
   const user = await User.create({ username, password: hashedPassword });
-  return user;
+
+  const token = getToken(user.id);
+
+  return { token };
 };
 
 const loginUser = async (username, password) => {
