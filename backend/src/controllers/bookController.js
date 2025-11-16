@@ -11,7 +11,8 @@ const createBook = async (req, res) => {
 
 const getAllBooks = async (req, res) => {
   try {
-    const books = await bookService.getAllBooks(req.user.id);
+    const { status } = req.query;
+    const books = await bookService.getAllBooks(req.user.id, status);
     res.send(books);
   } catch (err) {
     res.status(500).send({ message: err.message });
@@ -54,6 +55,31 @@ const rateBook = async (req, res) => {
   }
 };
 
+const getBooksByStatus = async (req, res) => {
+  try {
+    const book = await bookService.getBooksByStatus(
+      req.user.id,
+      req.params.status
+    );
+    res.send(book);
+  } catch (err) {
+    res.status(404).send({ message: err.message });
+  }
+};
+
+const updateBookStatus = async (req, res) => {
+  try {
+    const book = await bookService.updateBookStatus(
+      req.user.id,
+      req.params.id,
+      req.params.status
+    );
+    res.send({ message: "Book status updated successfully", book });
+  } catch (err) {
+    res.status(400).send({ message: err.message });
+  }
+};
+
 const searchGoogleBooks = async (req, res) => {
   try {
     const results = await bookService.searchGoogleBooks(req.query.q);
@@ -71,4 +97,6 @@ module.exports = {
   deleteBook,
   rateBook,
   searchGoogleBooks,
+  getBooksByStatus,
+  updateBookStatus
 };
