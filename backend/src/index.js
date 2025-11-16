@@ -26,8 +26,9 @@ app.use('/api/books', bookRoutes);
 const port = process.env.PORT || 4000;
 const startServer = async () => {
   await connectDB();
-  await sequelize.sync({ alter: true }); // Sync models to DB
-  app.listen(port, () => console.log(`${process.env.APP_NAME} running on http://localhost:${port}`));
+  // await sequelize.sync({ alter: true }); // Sync models to DB
+  await sequelize.sync({ force: true }); // Sync models to DB
+  app.listen(port, () => console.log(`${process.env.APP_NAME} running on ${port}`));
 };
 
 startServer();

@@ -10,4 +10,8 @@ const loginSchema = Joi.object({
   password: Joi.string().required(),
 });
 
-module.exports = { registerSchema, loginSchema };
+const googleLoginSchema = Joi.object({
+  idToken: Joi.string(),
+})
+
+module.exports = { registerSchema, loginSchema, googleLoginSchema };

@@ -1,9 +1,9 @@
-const validateMiddleware = (schema) => {
+const validate = (schema) => {
   return (req, res, next) => {
     const { error } = schema.validate(req.body, { abortEarly: false });
     if (error) {
       return res.status(400).send({
-        message: 'A validation error occured',
+        message: "A validation error occured",
         details: error.details.map((d) => d.message),
       });
     }
@@ -11,4 +11,4 @@ const validateMiddleware = (schema) => {
   };
 };
 
-module.exports = validateMiddleware;
+module.exports = validate;

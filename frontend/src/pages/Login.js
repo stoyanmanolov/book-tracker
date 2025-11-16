@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
@@ -12,8 +12,43 @@ const LoginSchema = Yup.object().shape({
 });
 
 function Login() {
-  const { login } = useContext(AuthContext);
+  const { login, loginWithGoogle } = useContext(AuthContext);
   const navigate = useNavigate();
+
+  const loadGoogleScript = (onLoad) => {
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.defer = true;
+    script.onload = onLoad;
+    document.body.appendChild(script);
+  }
+
+  useEffect(() => {
+    loadGoogleScript(() => {
+      const handleGoogleResponse = async (response) => {
+        try {
+          const idToken = response.credential;
+          await loginWithGoogle(idToken);
+          navigate("/books");
+        } catch (err) {
+          console.error(err);
+          alert("Google login failed");
+        }
+      };
+
+      // Script has loaded, now you can safely use window.google
+      window.google.accounts.id.initialize({
+        client_id: process.env.REACT_APP_GOOGLE_CLIENT_ID,
+        callback: handleGoogleResponse,
+      });
+
+      window.google.accounts.id.renderButton(
+        document.getElementById("googleLoginDiv"),
+        { theme: "outline", size: "large", width: "100%" }
+      );
+    });
+  }, []);
 
   const handleSubmit = async (values, { setSubmitting, setErrors }) => {
     try {
@@ -73,6 +108,9 @@ function Login() {
           </Form>
         )}
       </Formik>
+      <div className="mt-3">
+        <div id="googleLoginDiv"></div>
+      </div>
     </div>
   );
 }

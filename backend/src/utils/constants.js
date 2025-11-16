@@ -1,7 +1,12 @@
 const ReadingStatus = {
-  WANT_TO_READ: 'want to read',
-  CURRENTLY_READING: 'currently reading',
-  READ: 'read',
+  WANT_TO_READ: "want to read",
+  CURRENTLY_READING: "currently reading",
+  READ: "read",
 };
 
-module.exports = { ReadingStatus };
+const UserType = {
+  GOOGLE: "google",
+  INTERNAL: "internal",
+};
+
+module.exports = { ReadingStatus, UserType };

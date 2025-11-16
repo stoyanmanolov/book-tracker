@@ -1,11 +1,17 @@
-const { DataTypes } = require('sequelize');
-const { sequelize } = require('../config/db');
+const { DataTypes } = require("sequelize");
+const { sequelize } = require("../config/db");
+const { UserType } = require("../utils/constants");
 
-const User = sequelize.define('User', {
+const User = sequelize.define("User", {
   id: {
     type: DataTypes.INTEGER,
     autoIncrement: true,
     primaryKey: true,
+  },
+  googleId: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    defaultValue: null,
   },
   username: {
     type: DataTypes.STRING,
@@ -14,7 +20,11 @@ const User = sequelize.define('User', {
   },
   password: {
     type: DataTypes.STRING,
-    allowNull: false,
+    allowNull: true,
+  },
+  type: {
+    type: DataTypes.ENUM(...Object.values(UserType)),
+    defaultValue: UserType.INTERNAL,
   },
 });
 

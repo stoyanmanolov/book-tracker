@@ -5,7 +5,12 @@ import { Login, Register, BooksPage, SearchPage } from "pages";
 import { AuthProvider, AuthContext, BookProvider } from "context";
 
 function PrivateRoute({ children }) {
-  const { user } = React.useContext(AuthContext);
+  const { user, loading } = React.useContext(AuthContext);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
   return user ? children : <Navigate to="/login" replace />;
 }
 
@@ -15,11 +20,13 @@ function App() {
       <BookProvider>
         <Router>
           <Navbar />
-          <div className="container py-4">
+          <main className="container py-4">
             <Routes>
-              <Route path="/" element={<Navigate to="/books" />} />
+              <Route path="/" element={<Navigate to="/books" replace />} />
+
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+
               <Route
                 path="/books"
                 element={
@@ -36,8 +43,10 @@ function App() {
                   </PrivateRoute>
                 }
               />
+
+              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </div>
+          </main>
         </Router>
       </BookProvider>
     </AuthProvider>
