@@ -1,16 +1,24 @@
 const Book = require("../models/book");
 const axios = require("axios");
-const Rating = require("../models/rating");
+const UserBooks = require("../models/userBooks");
 const { BookStatus } = require("../utils/constants");
+const User = require("../models/user");
 
-const GOOGLE_API_URL = "https://www.googleapis.com/books/v1/volumes";
+const createBook = async (data) => {
+  const existing = await Book.findOne({ where: { id: data.id } });
 
-const createBook = async (userId, data) => {
-  return await Book.create({ ...data, userId });
+  if (existing) {
+    throw new Error("Book already exists")
+  }
+
+  return await Book.create(data);
 };
 
 const getAllBooks = async (userId, status) => {
-  const where = { userId };
+  const user = await User.findByPk(userId);
+  if (!user) throw new Error("User not found");
+
+  const where = {};
   if (status) {
     if (!Object.values(BookStatus).includes(status)) {
       throw new Error("Invalid status");
@@ -18,33 +26,20 @@ const getAllBooks = async (userId, status) => {
     where.status = status;
   }
 
-  return await Book.findAll({ where });
-};
-
-const getBookById = async (userId, id) => {
-  const book = await Book.findOne({ where: { id, userId } });
-  if (!book) throw new Error("Book not found");
-  return book;
-};
-
-const updateBook = async (userId, id, data) => {
-  const book = await getBookById(userId, id);
-  await book.update(data);
-  return book;
-};
-
-const deleteBook = async (userId, id) => {
-  const book = await getBookById(userId, id);
-  await book.destroy();
-  return true;
+  const books = await user.getBooks({
+    through: {
+      where
+    }
+  });
+  return books;
 };
 
 const searchGoogleBooks = async (query) => {
-  const res = await axios.get(GOOGLE_API_URL, {
+  const res = await axios.get(process.env.GOOGLE_SEARCH_API_URL, {
     params: { q: query, maxResults: 5 },
   });
   return res.data.items.map((item) => ({
-    googleId: item.id,
+    id: item.id,
     title: item.volumeInfo.title,
     authors: item.volumeInfo.authors?.join(", ") || "Unknown",
     publishedDate: item.volumeInfo.publishedDate || "",
@@ -53,27 +48,39 @@ const searchGoogleBooks = async (query) => {
   }));
 };
 
-const rateBook = async (userId, bookId, ratingValue) => {
-  const existing = await Rating.findOne({ where: { userId, bookId } });
+const assignBook = async (userId, bookId) => {
+  const user = await User.findByPk(userId);
+  if (!user) throw new Error(`User not found`);
 
-  if (existing) {
-    existing.rating = ratingValue;
-    await existing.save();
-    return existing;
-  }
+  const book = await Book.findByPk(bookId);
+  if (!book) throw new Error(`Book not found`);
 
-  return await Rating.create({ userId, bookId, rating: ratingValue });
+  const hasBook = await user.hasBook(book);
+  if (hasBook) throw new Error("Book is already assigned to this user");
+
+  await user.addBook(book);
+
+  const assignedBooks = await user.getBooks({
+    where: { id: bookId },
+    through: { attributes: ['status', 'rating'] }
+  });
+
+  return assignedBooks[0];
 };
 
-const getBooksByStatus = async (userId, status) => {
-  if (!Object.values(BookStatus).includes(status)) {
-    throw new Error("Invalid status");
+const rateBook = async (userId, bookId, ratingValue) => {
+  const userBook = await UserBooks.findOne({
+    where: { userId, bookId }
+  });
+
+  if (!userBook) {
+    throw new Error("Book is not assigned to this user");
   }
 
-  const book = await Book.findAll({ where: { userId, status } });
-  if (!book) throw new Error("Book not found with this status");
+  userBook.rating = ratingValue;
+  await userBook.save();
 
-  return book;
+  return userBook;
 };
 
 const updateBookStatus = async (userId, bookId, status) => {
@@ -81,23 +88,25 @@ const updateBookStatus = async (userId, bookId, status) => {
     throw new Error("Invalid status");
   }
 
-  const book= await Book.findOne({ where: { id: bookId, userId } });
-  if (!book) throw new Error("Book not found");
+  const userBook = await UserBooks.findOne({
+    where: { userId, bookId }
+  });
 
-  book.status = status;
-  await book.save();
+  if (!userBook) {
+    throw new Error("Book is not assigned to this user");
+  }
 
-  return book;
+  userBook.status = status;
+  await userBook.save();
+
+  return userBook;
 };
 
 module.exports = {
   createBook,
   getAllBooks,
-  getBookById,
-  updateBook,
-  deleteBook,
+  assignBook,
   rateBook,
   searchGoogleBooks,
-  getBooksByStatus,
   updateBookStatus
 };
