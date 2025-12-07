@@ -5,7 +5,7 @@ export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // <--- add loading state
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -26,7 +26,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const register = async (data) => {
-    await registerApi(data);
+    const res = await registerApi(data);
+    localStorage.setItem('token', res.token);
+    setUser({ token: res.token });
   };
 
   const logout = () => {

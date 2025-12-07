@@ -20,7 +20,7 @@ const UserBooks = sequelize.define("UserBooks", {
 
 User.belongsToMany(Book, { through: UserBooks, foreignKey: "userId" });
 Book.belongsToMany(User, { through: UserBooks, foreignKey: "bookId" });
-// User.hasMany(UserBooks, { foreignKey: 'userId' });
-// Book.hasMany(UserBooks, { foreignKey: 'bookId' });
+User.hasMany(UserBooks, { foreignKey: 'userId' });
+Book.hasMany(UserBooks, { foreignKey: 'bookId' });
 
 module.exports = UserBooks;

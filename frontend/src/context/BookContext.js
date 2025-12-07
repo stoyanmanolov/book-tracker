@@ -1,10 +1,10 @@
 import React, { createContext, useState, useEffect, useContext } from "react";
 import {
   getBooksApi,
-  createBookApi,
+  saveBookApi,
   deleteBookApi,
-  updateBookApi,
   searchGoogleBooksApi,
+  rateBookApi,
 } from "api";
 import { AuthContext } from "context";
 
@@ -15,25 +15,32 @@ export const BookProvider = ({ children }) => {
   const [books, setBooks] = useState([]);
 
   const addBook = async (book) => {
-    if (!user) return;
-    const newBook = await createBookApi(book);
+    const newBook = await saveBookApi(book);
     setBooks((prev) => [...prev, newBook]);
   };
 
   const removeBook = async (id) => {
-    if (!user) return;
     await deleteBookApi(id);
     setBooks((prev) => prev.filter((b) => b.id !== id));
   };
 
-  const updateBook = async (id, data) => {
-    if (!user) return;
-    const updated = await updateBookApi(id, data);
-    setBooks((prev) => prev.map((b) => (b.id === id ? updated : b)));
+  const rateBook = async (id, rating) => {
+    const updatedBook = await rateBookApi(id, { rating });
+
+    setBooks((prev) =>
+      prev.map((b) => {
+        if (b.id === id) {
+          return {
+            ...b,
+            rating: updatedBook.rating,
+          };
+        }
+        return b;
+      })
+    );
   };
 
   const searchBooks = async (query) => {
-    if (!user) return;
     return await searchGoogleBooksApi(query);
   };
 
@@ -56,8 +63,8 @@ export const BookProvider = ({ children }) => {
       value={{
         books,
         addBook,
+        rateBook,
         removeBook,
-        updateBook,
         searchBooks,
       }}
     >

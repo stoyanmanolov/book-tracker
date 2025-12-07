@@ -1,9 +1,18 @@
 const bookService = require('../services/bookService');
 
-const createBook = async (req, res) => {
+const saveBook = async (req, res) => {
   try {
-    const book = await bookService.createBook(req.body);
+    const book = await bookService.saveBook(req.user.id, req.body);
     res.status(201).send(book);
+  } catch (err) {
+    res.status(400).send({ message: err.message });
+  }
+};
+
+const removeBook = async (req, res) => {
+  try {
+    const result = await bookService.removeBook(req.user.id, req.params.id);
+    res.status(200).send(result);
   } catch (err) {
     res.status(400).send({ message: err.message });
   }
@@ -19,19 +28,10 @@ const getAllBooks = async (req, res) => {
   }
 };
 
-const assignBook = async (req, res) => {
-  try {
-    const result = await bookService.assignBook(req.user.id, req.params.id);
-    res.send({ message: "Book assigned successfully", result });
-  } catch (err) {
-    res.status(400).send({ message: err.message });
-  }
-};
-
 const rateBook = async (req, res) => {
   try {
     const result = await bookService.rateBook(req.user.id, req.params.id, req.body.rating);
-    res.send({ message: "Book rated successfully", result });
+    res.send(result);
   } catch (err) {
     res.status(400).send({ message: err.message });
   }
@@ -60,9 +60,9 @@ const searchGoogleBooks = async (req, res) => {
 };
 
 module.exports = {
-  createBook,
   getAllBooks,
-  assignBook,
+  saveBook,
+  removeBook,
   rateBook,
   searchGoogleBooks,
   updateBookStatus

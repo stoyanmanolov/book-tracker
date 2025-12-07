@@ -3,16 +3,16 @@ import { BookContext } from "context";
 import { BookCard } from "components";
 
 function BookSearch() {
-  const { searchBooks, addBook } = useContext(BookContext);
+  const { books, searchBooks, addBook, removeBook } = useContext(BookContext);
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (query) {
-      query.trim()
-      const books = await searchBooks(query) || []
-      setSearchResults(books)
+
+    if (query.trim()) {
+      const searchedBooks = await searchBooks(query) || []
+      setSearchResults(searchedBooks)
     }
   };
 
@@ -29,7 +29,7 @@ function BookSearch() {
       </form>
 
       {searchResults.map((book) => (
-        <BookCard key={book.googleId} book={book} onSave={addBook} isSearchResult />
+        <BookCard key={book.id} book={book} onSave={addBook} onRemove={removeBook} isSaved={books.find(b => b.id === book.id)} />
       ))}
     </div>
   );

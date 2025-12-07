@@ -4,14 +4,82 @@ const UserBooks = require("../models/userBooks");
 const { BookStatus } = require("../utils/constants");
 const User = require("../models/user");
 
-const createBook = async (data) => {
-  const existing = await Book.findOne({ where: { id: data.id } });
-
-  if (existing) {
-    throw new Error("Book already exists")
+const getRating = (userId, userBooks) => {
+  if (!userBooks || userBooks.length === 0) {
+    return { currentUserRating: null, averageRating: null, totalRatings: [] };
   }
 
-  return await Book.create(data);
+  const ratingsArray = userBooks
+    .map((ub) => ub.rating)
+    .filter((r) => r != null);
+
+  const averageRating =
+    ratingsArray.length > 0
+      ? ratingsArray.reduce((sum, r) => sum + r, 0) / ratingsArray.length
+      : 0;
+
+  const currentUserRatingObj = userBooks.find((ub) => ub.userId === userId);
+  const currentUserRating = currentUserRatingObj?.rating || 0;
+
+  return { currentUserRating, averageRating, totalRatings: ratingsArray.length };
+};
+
+const saveBook = async (userId, bookData) => {
+  const user = await User.findByPk(userId);
+  if (!user) throw new Error("User not found");
+
+  let book = await Book.findOne({
+    where: { id: bookData.id },
+  });
+
+  if (!book) {
+    book = await Book.create(bookData);
+  }
+
+  const hasBook = await user.hasBook(book);
+  if (hasBook) throw new Error("Book is already assigned to this user");
+
+  await user.addBook(book);
+
+  const assignedBook = await user.getBooks({
+    where: { id: book.id },
+    through: { attributes: ["status", "rating"] },
+  });
+
+  const userBookPivot = assignedBook[0].UserBooks;
+
+  const allUserBooks = await UserBooks.findAll({
+    where: { bookId: book.id },
+    attributes: ["rating", "userId"],
+  });
+
+  return {
+    ...assignedBook[0].toJSON(),
+    rating: getRating(user.id, allUserBooks),
+    status: userBookPivot?.status || null,
+  };
+};
+
+const removeBook = async (userId, bookId) => {
+  const user = await User.findByPk(userId);
+  if (!user) throw new Error("User not found");
+
+  const book = await Book.findByPk(bookId);
+  if (!book) throw new Error("Book not found");
+
+  const hasBook = await user.hasBook(book);
+  if (!hasBook) throw new Error("This book is not assigned to the user");
+
+  await user.removeBook(book);
+
+  const otherUsers = await book.getUsers();
+
+  if (otherUsers.length === 0) {
+    await book.destroy();
+    return { message: "Book removed from user and deleted" };
+  }
+
+  return { message: "Book removed from user successfully" };
 };
 
 const getAllBooks = async (userId, status) => {
@@ -26,12 +94,26 @@ const getAllBooks = async (userId, status) => {
     where.status = status;
   }
 
-  const books = await user.getBooks({
-    through: {
-      where
-    }
+  const userBooks = await user.getBooks({
+    through: { where, attributes: ["status", "rating"] },
   });
-  return books;
+
+  const booksWithRatings = await Promise.all(
+    userBooks.map(async (book) => {
+      const allUserBooks = await UserBooks.findAll({
+        where: { bookId: book.id },
+        attributes: ["rating", "userId"],
+      });
+
+      return {
+        ...book.toJSON(),
+        rating: getRating(user.id, allUserBooks),
+        status: book.UserBooks?.status || null,
+      };
+    })
+  );
+
+  return booksWithRatings;
 };
 
 const searchGoogleBooks = async (query) => {
@@ -48,26 +130,6 @@ const searchGoogleBooks = async (query) => {
   }));
 };
 
-const assignBook = async (userId, bookId) => {
-  const user = await User.findByPk(userId);
-  if (!user) throw new Error(`User not found`);
-
-  const book = await Book.findByPk(bookId);
-  if (!book) throw new Error(`Book not found`);
-
-  const hasBook = await user.hasBook(book);
-  if (hasBook) throw new Error("Book is already assigned to this user");
-
-  await user.addBook(book);
-
-  const assignedBooks = await user.getBooks({
-    where: { id: bookId },
-    through: { attributes: ['status', 'rating'] }
-  });
-
-  return assignedBooks[0];
-};
-
 const rateBook = async (userId, bookId, ratingValue) => {
   const userBook = await UserBooks.findOne({
     where: { userId, bookId }
@@ -80,7 +142,14 @@ const rateBook = async (userId, bookId, ratingValue) => {
   userBook.rating = ratingValue;
   await userBook.save();
 
-  return userBook;
+  const book = await Book.findByPk(bookId, {
+    include: [{ model: UserBooks, attributes: ["userId", "rating"] }]
+  });
+
+  return {
+    ...book.toJSON(),
+    rating: getRating(userId, book.UserBooks)
+  };
 };
 
 const updateBookStatus = async (userId, bookId, status) => {
@@ -103,9 +172,9 @@ const updateBookStatus = async (userId, bookId, status) => {
 };
 
 module.exports = {
-  createBook,
+  saveBook,
+  removeBook,
   getAllBooks,
-  assignBook,
   rateBook,
   searchGoogleBooks,
   updateBookStatus

@@ -5,18 +5,18 @@ export const getBooksApi = async () => {
   return res.data;
 };
 
-export const createBookApi = async (data) => {
+export const saveBookApi = async (data) => {
   const res = await api.post("/books", data);
   return res.data;
 };
 
+export const rateBookApi = async (id, data) => {
+  const res = await api.post(`/books/${id}/rate`, data);
+  return res.data;
+}
+
 export const deleteBookApi = async (id) => {
   await api.delete(`/books/${id}`);
-};
-
-export const updateBookApi = async (id, data) => {
-  const res = await api.put(`/books/${id}`, data);
-  return res.data;
 };
 
 export const searchGoogleBooksApi = async (query) => {

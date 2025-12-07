@@ -20,7 +20,7 @@ function Register() {
     try {
       await register({ username: values.username, password: values.password });
       alert("Registered successfully!");
-      navigate("/login");
+      navigate("/");
     } catch {
       setErrors({ username: "Registration failed" });
     } finally {
