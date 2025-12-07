@@ -5,6 +5,7 @@ import {
   deleteBookApi,
   searchGoogleBooksApi,
   rateBookApi,
+  updateBookStatusApi,
 } from "api";
 import { AuthContext } from "context";
 
@@ -22,6 +23,13 @@ export const BookProvider = ({ children }) => {
   const removeBook = async (id) => {
     await deleteBookApi(id);
     setBooks((prev) => prev.filter((b) => b.id !== id));
+  };
+
+  const updateBookStatus = async (id, status) => {
+    const updatedBook = await updateBookStatusApi(id, status);
+    setBooks((prev) =>
+      prev.map((b) => (b.id === id ? { ...b, status: updatedBook.status } : b))
+    );
   };
 
   const rateBook = async (id, rating) => {
@@ -66,6 +74,7 @@ export const BookProvider = ({ children }) => {
         rateBook,
         removeBook,
         searchBooks,
+        updateBookStatus,
       }}
     >
       {children}

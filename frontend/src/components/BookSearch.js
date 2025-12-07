@@ -11,8 +11,8 @@ function BookSearch() {
     e.preventDefault();
 
     if (query.trim()) {
-      const searchedBooks = await searchBooks(query) || []
-      setSearchResults(searchedBooks)
+      const searchedBooks = (await searchBooks(query)) || [];
+      setSearchResults(searchedBooks);
     }
   };
 
@@ -29,7 +29,13 @@ function BookSearch() {
       </form>
 
       {searchResults.map((book) => (
-        <BookCard key={book.id} book={book} onSave={addBook} onRemove={removeBook} isSaved={books.find(b => b.id === book.id)} />
+        <BookCard
+          key={book.id}
+          book={book}
+          onSave={addBook}
+          onRemove={removeBook}
+          isSaved={books.find((b) => b.id === book.id)}
+        />
       ))}
     </div>
   );

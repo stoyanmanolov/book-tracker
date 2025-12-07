@@ -19,6 +19,11 @@ export const deleteBookApi = async (id) => {
   await api.delete(`/books/${id}`);
 };
 
+export const updateBookStatusApi = async (id, status) => {
+  const res = await api.patch(`/books/${id}/status/${status}`);
+  return res.data.book;
+};
+
 export const searchGoogleBooksApi = async (query) => {
   const res = await api.get(`/books/search/google?q=${query}`);
   return res.data;
