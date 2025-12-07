@@ -17,8 +17,8 @@ export const BookProvider = ({ children }) => {
   const [sortOption, setSortOption] = useState("title");
 
   const addBook = async (book) => {
-    const newBook = await saveBookApi(book);
-    setBooks((prev) => [...prev, newBook]);
+    const data = await saveBookApi(book);
+    setBooks((prev) => [...prev, data.newBook]);
   };
 
   const removeBook = async (id) => {
@@ -27,21 +27,21 @@ export const BookProvider = ({ children }) => {
   };
 
   const updateBookStatus = async (id, status) => {
-    const updatedBook = await updateBookStatusApi(id, status);
+    const data = await updateBookStatusApi(id, status);
     setBooks((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, status: updatedBook.status } : b))
+      prev.map((b) => (b.id === id ? { ...b, status: data.status } : b))
     );
   };
 
   const rateBook = async (id, rating) => {
-    const updatedBook = await rateBookApi(id, { rating });
+    const data = await rateBookApi(id, { rating });
 
     setBooks((prev) =>
       prev.map((b) => {
         if (b.id === id) {
           return {
             ...b,
-            rating: updatedBook.rating,
+            rating: data.updatedBook.rating,
           };
         }
         return b;
@@ -77,7 +77,7 @@ export const BookProvider = ({ children }) => {
       try {
         const data = await getBooksApi();
         setBooks(data);
-        sortBooks(sortOption, data);
+        sortBooks(sortOption, data.books);
       } catch (err) {
         console.error("Failed to load books:", err);
       }

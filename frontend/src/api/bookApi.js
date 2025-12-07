@@ -21,7 +21,7 @@ export const deleteBookApi = async (id) => {
 
 export const updateBookStatusApi = async (id, status) => {
   const res = await api.patch(`/books/${id}/status/${status}`);
-  return res.data.book;
+  return res.data;
 };
 
 export const searchGoogleBooksApi = async (query, page = 1, limit = 5) => {

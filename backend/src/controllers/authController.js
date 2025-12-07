@@ -1,3 +1,4 @@
+const UserDTO = require("../dtos/UserDTO");
 const {
   registerUser,
   loginUser,
@@ -9,9 +10,12 @@ const register = async (req, res) => {
 
   try {
     const { token } = await registerUser(username, password);
-    res
-      .status(201)
-      .send({ message: "User registered successfully", token });
+    const userDTO = new UserDTO(token);
+
+    res.status(201).send({
+      message: "User registered successfully",
+      user: userDTO,
+    });
   } catch (err) {
     res.status(400).send({ message: err.message });
   }
@@ -22,7 +26,12 @@ const login = async (req, res) => {
 
   try {
     const { token } = await loginUser(username, password);
-    res.send({ message: "User logged in successfully", token });
+    const userDTO = new UserDTO(token);
+
+    res.send({
+      message: "User logged in successfully",
+      user: userDTO,
+    });
   } catch (err) {
     res.status(400).send({ message: err.message });
   }
@@ -33,7 +42,12 @@ const loginGoogle = async (req, res) => {
 
   try {
     const { token } = await loginGoogleUser(idToken);
-    res.send({ message: "Google user logged in successfully", token });
+    const userDTO = new UserDTO(token);
+
+    res.send({
+      message: "Google user logged in successfully",
+      user: userDTO,
+    });
   } catch (err) {
     res.status(400).send({ message: err.message });
   }

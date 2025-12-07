@@ -62,11 +62,16 @@ function BookCard({
     <div className="card mb-3 shadow-sm">
       <div className="row g-0">
         {book.thumbnail && (
-          <div className="col-md-3">
+          <div className="col-md-3 d-flex align-items-center justify-content-center">
             <img
               src={book.thumbnail}
               alt={book.title}
               className="img-fluid rounded-start"
+              style={{
+                maxHeight: "100%",
+                width: "auto",
+                objectFit: "contain",
+              }}
             />
           </div>
         )}

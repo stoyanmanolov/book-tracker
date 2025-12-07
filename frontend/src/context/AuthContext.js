@@ -14,21 +14,21 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (credentials) => {
-    const res = await loginApi(credentials);
-    localStorage.setItem('token', res.token);
-    setUser({ token: res.token });
+    const data = await loginApi(credentials);
+    localStorage.setItem('token', data.user.token);
+    setUser({ token: data.user.token });
   };
 
   const loginWithGoogle = async (idToken) => {
-    const res = await loginWithGoogleApi({ idToken });
-    localStorage.setItem('token', res.token);
-    setUser({ token: res.token });
+    const data = await loginWithGoogleApi({ idToken });
+    localStorage.setItem('token', data.user.token);
+    setUser({ token: data.user.token });
   };
 
-  const register = async (data) => {
-    const res = await registerApi(data);
-    localStorage.setItem('token', res.token);
-    setUser({ token: res.token });
+  const register = async (credentials) => {
+    const data = await registerApi(credentials);
+    localStorage.setItem('token', data.user.token);
+    setUser({ token: data.user.token });
   };
 
   const logout = () => {

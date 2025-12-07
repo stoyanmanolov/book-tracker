@@ -4,12 +4,17 @@ const UserBooks = require("../models/userBooks");
 const { BookStatus } = require("../utils/constants");
 const User = require("../models/user");
 
-const getRating = (userId, userBooks) => {
-  if (!userBooks || userBooks.length === 0) {
-    return { currentUserRating: null, averageRating: null, totalRatings: [] };
+const getBookRatings = async (userId, bookId) => {
+  const allUserBooks = await UserBooks.findAll({
+    where: { bookId: bookId },
+    attributes: ["rating", "userId"],
+  });
+
+  if (!allUserBooks || allUserBooks.length === 0) {
+    return { currentUserRating: 0, averageRating: 0, totalRatings: ratingsArray.length };
   }
 
-  const ratingsArray = userBooks
+  const ratingsArray = allUserBooks
     .map((ub) => ub.rating)
     .filter((r) => r != null);
 
@@ -18,7 +23,7 @@ const getRating = (userId, userBooks) => {
       ? ratingsArray.reduce((sum, r) => sum + r, 0) / ratingsArray.length
       : 0;
 
-  const currentUserRatingObj = userBooks.find((ub) => ub.userId === userId);
+  const currentUserRatingObj = allUserBooks.find((ub) => ub.userId === userId);
   const currentUserRating = currentUserRatingObj?.rating || 0;
 
   return { currentUserRating, averageRating, totalRatings: ratingsArray.length };
@@ -43,21 +48,10 @@ const saveBook = async (userId, bookData) => {
 
   const assignedBook = await user.getBooks({
     where: { id: book.id },
-    through: { attributes: ["status", "rating"] },
+    through: { attributes: ["status"] },
   });
 
-  const userBookPivot = assignedBook[0].UserBooks;
-
-  const allUserBooks = await UserBooks.findAll({
-    where: { bookId: book.id },
-    attributes: ["rating", "userId"],
-  });
-
-  return {
-    ...assignedBook[0].toJSON(),
-    rating: getRating(user.id, allUserBooks),
-    status: userBookPivot?.status || null,
-  };
+  return assignedBook[0];
 };
 
 const removeBook = async (userId, bookId) => {
@@ -76,10 +70,7 @@ const removeBook = async (userId, bookId) => {
 
   if (otherUsers.length === 0) {
     await book.destroy();
-    return { message: "Book removed from user and deleted" };
   }
-
-  return { message: "Book removed from user successfully" };
 };
 
 const getAllBooks = async (userId, status) => {
@@ -94,26 +85,11 @@ const getAllBooks = async (userId, status) => {
     where.status = status;
   }
 
-  const userBooks = await user.getBooks({
-    through: { where, attributes: ["status", "rating"] },
+  const books = await user.getBooks({
+    through: { where, attributes: ["status"] },
   });
 
-  const booksWithRatings = await Promise.all(
-    userBooks.map(async (book) => {
-      const allUserBooks = await UserBooks.findAll({
-        where: { bookId: book.id },
-        attributes: ["rating", "userId"],
-      });
-
-      return {
-        ...book.toJSON(),
-        rating: getRating(user.id, allUserBooks),
-        status: book.UserBooks?.status || null,
-      };
-    })
-  );
-
-  return booksWithRatings;
+  return books;
 };
 
 const searchGoogleBooks = async (query, page = 1, limit = 5) => {
@@ -150,13 +126,16 @@ const rateBook = async (userId, bookId, ratingValue) => {
   await userBook.save();
 
   const book = await Book.findByPk(bookId, {
-    include: [{ model: UserBooks, attributes: ["userId", "rating"] }]
+    include: [{
+      model: UserBooks,
+      attributes: ["status"],
+      where: { userId }
+    }]
   });
 
-  return {
-    ...book.toJSON(),
-    rating: getRating(userId, book.UserBooks)
-  };
+  book.UserBooks = book.UserBooks[0];
+
+  return book;
 };
 
 const updateBookStatus = async (userId, bookId, status) => {
@@ -184,5 +163,6 @@ module.exports = {
   getAllBooks,
   rateBook,
   searchGoogleBooks,
-  updateBookStatus
+  updateBookStatus,
+  getBookRatings
 };
