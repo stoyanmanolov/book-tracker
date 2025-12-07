@@ -73,7 +73,7 @@ const removeBook = async (userId, bookId) => {
   }
 };
 
-const getAllBooks = async (userId, status) => {
+const getBooks = async (userId, status) => {
   const user = await User.findByPk(userId);
   if (!user) throw new Error("User not found");
 
@@ -160,7 +160,7 @@ const updateBookStatus = async (userId, bookId, status) => {
 module.exports = {
   saveBook,
   removeBook,
-  getAllBooks,
+  getBooks,
   rateBook,
   searchGoogleBooks,
   updateBookStatus,

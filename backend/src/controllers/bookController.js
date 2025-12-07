@@ -21,11 +21,11 @@ const removeBook = async (req, res) => {
   }
 };
 
-const getAllBooks = async (req, res) => {
+const getBooks = async (req, res) => {
   try {
     const { status } = req.query;
 
-    const books = await bookService.getAllBooks(req.user.id, status);
+    const books = await bookService.getBooks(req.user.id, status);
 
     const booksDTOs = await Promise.all(
       books.map(async (book) => {
@@ -86,7 +86,7 @@ const searchGoogleBooks = async (req, res) => {
 };
 
 module.exports = {
-  getAllBooks,
+  getBooks,
   saveBook,
   removeBook,
   rateBook,

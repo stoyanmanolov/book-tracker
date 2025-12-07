@@ -9,7 +9,7 @@ router.use(authMiddleware);
 
 router.post("/", validate(saveBookSchema), bookController.saveBook);
 router.delete("/:id", bookController.removeBook)
-router.get("/", bookController.getAllBooks);
+router.get("/", bookController.getBooks);
 router.post("/:id/rate", bookController.rateBook);
 router.patch("/:id/status/:status", bookController.updateBookStatus);
 router.get("/search/google", bookController.searchGoogleBooks);
