@@ -14,6 +14,7 @@ export const BookContext = createContext();
 export const BookProvider = ({ children }) => {
   const { user } = useContext(AuthContext);
   const [books, setBooks] = useState([]);
+  const [sortOption, setSortOption] = useState("title");
 
   const addBook = async (book) => {
     const newBook = await saveBookApi(book);
@@ -52,12 +53,31 @@ export const BookProvider = ({ children }) => {
     return await searchGoogleBooksApi(query, page, limit);
   };
 
+  const sortBooks = (option, booksArray) => {
+    setSortOption(option);
+
+    const target = booksArray || books;
+    const sorted = [...target];
+
+    if (option === "title") {
+      sorted.sort((a, b) => a.title.localeCompare(b.title));
+    } else if (option === "publishedDate") {
+      sorted.sort((a, b) => (a.publishedDate || "").localeCompare(b.publishedDate || ""));
+    } else if (option === "rating") {
+      sorted.sort((a, b) => (b.rating.averageRating || 0) - (a.rating.averageRating || 0));
+    }
+
+    setBooks(sorted);
+  };
+
+
   useEffect(() => {
     const loadBooks = async () => {
       if (!user) return;
       try {
         const data = await getBooksApi();
         setBooks(data);
+        sortBooks(sortOption, data);
       } catch (err) {
         console.error("Failed to load books:", err);
       }
@@ -74,6 +94,8 @@ export const BookProvider = ({ children }) => {
         rateBook,
         removeBook,
         searchBooks,
+        sortBooks,
+        sortOption,
         updateBookStatus,
       }}
     >

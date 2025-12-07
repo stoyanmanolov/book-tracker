@@ -74,6 +74,11 @@ function BookCard({
           <div className="card-body">
             <h5 className="card-title">{book.title}</h5>
             <p className="card-text text-muted">{book.authors}</p>
+            {book.publishedDate && (
+              <p className="card-text text-muted small">
+                Published: {book.publishedDate}
+              </p>
+            )}
             <p className="card-text small" title={book.description}>
               {book.description?.slice(0, 100)}...
             </p>
