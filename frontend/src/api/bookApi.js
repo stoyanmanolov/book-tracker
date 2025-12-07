@@ -24,7 +24,7 @@ export const updateBookStatusApi = async (id, status) => {
   return res.data.book;
 };
 
-export const searchGoogleBooksApi = async (query) => {
-  const res = await api.get(`/books/search/google?q=${query}`);
+export const searchGoogleBooksApi = async (query, page = 1, limit = 5) => {
+  const res = await api.get(`/books/search/google?q=${query}&page=${page}&limit=${limit}`);
   return res.data;
 };

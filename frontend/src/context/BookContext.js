@@ -48,8 +48,8 @@ export const BookProvider = ({ children }) => {
     );
   };
 
-  const searchBooks = async (query) => {
-    return await searchGoogleBooksApi(query);
+  const searchBooks = async (query, page = 1, limit = 5) => {
+    return await searchGoogleBooksApi(query, page, limit);
   };
 
   useEffect(() => {

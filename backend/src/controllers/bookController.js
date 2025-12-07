@@ -52,7 +52,8 @@ const updateBookStatus = async (req, res) => {
 
 const searchGoogleBooks = async (req, res) => {
   try {
-    const results = await bookService.searchGoogleBooks(req.query.q);
+    const { q, page = 1, limit = 5 } = req.query;
+    const results = await bookService.searchGoogleBooks(q, Number(page), Number(limit));
     res.send(results);
   } catch (err) {
     res.status(500).send({ message: err.message });

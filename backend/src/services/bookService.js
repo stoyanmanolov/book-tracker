@@ -116,18 +116,25 @@ const getAllBooks = async (userId, status) => {
   return booksWithRatings;
 };
 
-const searchGoogleBooks = async (query) => {
+const searchGoogleBooks = async (query, page = 1, limit = 5) => {
+  const startIndex = (page - 1) * limit;
+
   const res = await axios.get(process.env.GOOGLE_SEARCH_API_URL, {
-    params: { q: query, maxResults: 5 },
+    params: {
+      q: query,
+      startIndex,
+      maxResults: limit,
+    },
   });
-  return res.data.items.map((item) => ({
+
+  return res.data.items?.map((item) => ({
     id: item.id,
     title: item.volumeInfo.title,
     authors: item.volumeInfo.authors?.join(", ") || "Unknown",
     publishedDate: item.volumeInfo.publishedDate || "",
     description: item.volumeInfo.description || "",
     thumbnail: item.volumeInfo.imageLinks?.thumbnail || "",
-  }));
+  })) || [];
 };
 
 const rateBook = async (userId, bookId, ratingValue) => {
