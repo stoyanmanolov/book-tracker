@@ -18,7 +18,7 @@ export const BookProvider = ({ children }) => {
 
   const addBook = async (book) => {
     const data = await saveBookApi(book);
-    setBooks((prev) => [...prev, data.newBook]);
+    setBooks((prev) => [...prev, data.book]);
   };
 
   const removeBook = async (id) => {
@@ -41,7 +41,7 @@ export const BookProvider = ({ children }) => {
         if (b.id === id) {
           return {
             ...b,
-            rating: data.updatedBook.rating,
+            rating: data.book.rating,
           };
         }
         return b;
@@ -76,7 +76,7 @@ export const BookProvider = ({ children }) => {
       if (!user) return;
       try {
         const data = await getBooksApi();
-        setBooks(data);
+        setBooks(data.books);
         sortBooks(sortOption, data.books);
       } catch (err) {
         console.error("Failed to load books:", err);
